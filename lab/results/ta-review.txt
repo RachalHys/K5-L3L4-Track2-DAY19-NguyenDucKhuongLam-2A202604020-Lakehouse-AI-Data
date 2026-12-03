@@ -1,0 +1,7 @@
+PASS: M1 - rubric observations verified independently
+PASS: M2 - rubric observations verified independently
+PASS: M3 - rubric observations verified independently
+PASS: M4 - rubric observations verified independently
+PASS: M5 - rubric observations verified independently
+PASS: S1 - rubric observations verified independently
+PASS: report format/links, signatures, real vectors, deletion sidecar, FROZEN17/17

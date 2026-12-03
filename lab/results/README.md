@@ -1,84 +1,89 @@
 # Bằng chứng chạy bài — Lab 19
 
-[Báo cáo cá nhân](../../report/individual/2A202604020_NguyenDucKhuongLam.md) trình bày cách làm và nhận xét theo mẫu của bài. Thư mục này lưu log chạy thật, run manifest và các lệnh tái lập từ root repo.
+[Báo cáo cá nhân](../../report/individual/2A202604020_NguyenDucKhuongLam.md) trình bày cách làm, kết quả và nhận xét theo mẫu Day19. Thư mục này lưu output chạy thật và các lệnh tái lập từ root repo.
 
-## Kết quả M1
+## Kết quả tổng kiểm
 
-| Phạm vi | Bằng chứng | Kết quả |
+| Phạm vi | Log | Kết quả |
 |---|---|---|
-| Phần triển khai | [Code M1](../src/template.py) | Hoàn thiện TODO1 và TODO2, giữ nguyên chữ ký hàm |
-| Hai test M1 | [Lượt rà soát](pytest-m1-review.txt) | 2 đạt, 8 test khác không được chọn |
-| Quan sát M1 | [Kết quả đọc dữ liệu](m1-proof.txt) | Snapshot 1001 có COD 1.5%, snapshot 1002 có COD 2.0%; snapshot hiện tại vẫn là 1002 |
-| Run manifest | [File do M1 tạo](run_manifest.json) | Ghim snapshot 1001 cùng model, dimension, prompt và index |
-| File khóa | [FROZEN](frozen-m1.txt) | 17/17 khớp bản phát hành |
-| Kiểm tra biên và FROZEN | [Log pytest](pytest-edge.txt) | 20 đạt |
-| Nội dung và liên kết tài liệu | [Log pytest](pytest-content.txt) | 5 đạt |
+| Core M1–M5 | [pytest-core.txt](pytest-core.txt) | 8 đạt, 2 test stretch không được chọn |
+| Kiểm tra biên và FROZEN | [pytest-edge.txt](pytest-edge.txt) | 20 đạt |
+| Stretch S1 | [pytest-stretch.txt](pytest-stretch.txt) | 2 đạt, 8 test core không được chọn |
+| Nội dung tài liệu | [pytest-content.txt](pytest-content.txt) | 5 đạt |
+| File khóa | [frozen-final.txt](frozen-final.txt) | 17/17 khớp bản phát hành |
+| Chạy chương trình | [smoke-final.txt](smoke-final.txt) | Cả năm phần core và S1 chạy không crash |
 
-Lượt quan sát mở lại bảng qua catalog và kiểm tra đủ 8 chunk ở mỗi phiên bản. Nội dung được đối chiếu với corpus tương ứng; từng hash được đối chiếu với nội dung chunk. Manifest được sao chép nguyên trạng từ warehouse tạm. Đường dẫn tạm trong log phản ánh lần chạy đó và có thể không còn tồn tại ở máy khác.
+[Audit theo rubric](ta-review.json) đối chiếu lại dữ liệu, cấu trúc vector, snapshot, sidecar xóa, chữ ký hàm và liên kết báo cáo. [Log audit](ta-review.txt) giữ kết quả các kiểm tra. Audit ghi phạm vi tiêu chí được kiểm chứng; điểm chính thức do TA đánh giá theo rubric.
 
-Mốc triển khai M1: [f072ef1 — Complete M1 time travel proof and report](https://github.com/RachalHys/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/commit/f072ef1d3ea5345928772aafe4ddfb5334a5d662). Bảng trên dẫn các log và manifest của mốc này.
+## Bằng chứng theo milestone
 
-## Kết quả M2
-
-| Phạm vi | Bằng chứng | Kết quả |
+| Phần | Kiểm tra | Quan sát |
 |---|---|---|
-| M1–M2 | [Log autograder](pytest-m1-m2.txt) | 3 đạt, 7 test khác không được chọn |
-| Quan sát M2 | [Kết quả đọc và ghi](m2-observations.json) | Direct path đọc 8 dòng và chặn ghi; catalog ghi thành 9 dòng, snapshot tiến từ 1001 sang 1002 |
-| Tính toàn vẹn và tài liệu | [FROZEN](frozen-m2.txt), [kiểm tra biên và tài liệu](pytest-m2-support.txt) | 17/17 file khóa khớp; 25 test đạt |
-| Chạy chương trình | [Smoke](smoke-m2.txt) | Không crash; M1 và M2 có kết quả, các phần còn lại vẫn là placeholder |
+| M1 | [Hai test](pytest-m1-review.txt) | [Time travel](m1-proof.txt), [run manifest](run_manifest.json) |
+| M2 | [Ba test M1–M2](pytest-m1-m2-audit.txt) | [Đọc và ghi](m2-observations.json), [audit bổ sung](m2-audit.json) |
+| M3 | [Hai test](pytest-m3.txt) | [Ba giai đoạn xóa](m3-observations.json) |
+| M4 | [Hai test](pytest-m4.txt) | [Các lượt nhúng và kiểm tra bổ sung](m4-observations.json) |
+| M5 | [Một test](pytest-m5.txt) | [Pruning và đối chiếu với lọc toàn bộ dữ liệu](m5-observations.json) |
+| S1 | [Hai test theo milestone](pytest-s1.txt) | [Snapshot, row ID và sidecar](s1-observations.json) |
 
-Lượt quan sát mở lại bảng sau khi chạy M2, xác nhận 8 dòng gốc được giữ nguyên và chỉ có một chunk bổ sung. Lần ghi bị chặn không thêm dòng X hoặc thay đổi catalog. Reader giữ đường dẫn metadata cũ vẫn đọc 8 dòng sau khi catalog cập nhật. [Audit bổ sung](m2-audit.json) kiểm tra cả thư mục mặc định và bộ dữ liệu ba dòng; [log audit](m2-audit.txt) được giữ riêng.
+M3 ghi nhận trạng thái ngay sau logical delete, expire và cleanup; chỉ file thu hồi bị dọn, các dòng gốc được giữ nguyên. M4 kiểm tra đúng hai đoạn đổi nội dung, chạy lặp không nhúng thêm, đổi model tạo vector mới và nội dung trùng chỉ được nhúng một lần. M5 đối chiếu bộ lọc của cả bốn bưu cục với corpus. S1 đối chiếu chunk bị xóa và row ID với nội dung sidecar.
 
-## Kết quả M3
+Các warehouse tạm có thể tạo lại, không được commit. Đường dẫn tạm trong log phản ánh máy và lần chạy đó. Sidecar của bài là JSON mô phỏng Puffin; SQL DuckDB chỉ được đọc tham khảo, chưa thực nghiệm trên hệ thống Iceberg thật.
 
-[Hai test M3 đạt](pytest-m3.txt). [Quan sát ba giai đoạn](m3-observations.json) ghi nhận: sau logical delete, latest có 8 dòng, snapshot trước xóa có 9 dòng và file thu hồi còn; sau expire, snapshot cũ không đọc qua catalog nhưng file còn; sau cleanup, file bị xóa. Kiểm tra thêm xác nhận 8 dòng gốc được giữ nguyên.
+## Mốc triển khai
 
-## Kết quả M4
+| Phần | Commit |
+|---|---|
+| M1 | [f072ef1](https://github.com/RachalHys/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/commit/f072ef1d3ea5345928772aafe4ddfb5334a5d662) |
+| M2 | [24140fe](https://github.com/RachalHys/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/commit/24140fe) |
+| M3 | [ffa0bbc](https://github.com/RachalHys/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/commit/ffa0bbc) |
+| M4 | [c5f3b2f](https://github.com/RachalHys/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/commit/c5f3b2f) |
+| M5 | [841151e](https://github.com/RachalHys/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/commit/841151e) |
 
-[Hai test M4 đạt](pytest-m4.txt). [Quan sát re-embed](m4-observations.json) ghi nhận số lần gọi 8, 2, 8 và tổng 18 dòng vector, gồm 10 dòng 64d và 8 dòng 128d. Hai đoạn đổi nội dung được đối chiếu với corpus. Kiểm tra thêm về chạy lặp, đổi model, nội dung trùng, chiều dài/chuẩn vector và bảo toàn đầu vào đều đạt.
+Mốc hoàn thiện S1 và tổng kiểm là commit chứa báo cáo, các log cuối và ta-review.json trong [lịch sử Git](https://github.com/RachalHys/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/commits/main). Các bản code giữa milestone có thể khác hash toàn file; audit cuối ghi SHA-256 của bản hoàn thiện.
 
-## Kết quả M5
+## Môi trường và tái lập
 
-[Test M5 đạt](pytest-m5.txt). [Quan sát pruning](m5-observations.json) xác nhận 4 file theo 4 bưu cục, mỗi file 2 dòng. Lọc HN-CG/HN chỉ đọc 1 file, bỏ qua 3 file và trả đúng hai chunk COD. Kiểm tra các bưu cục khác khớp lọc toàn bộ dữ liệu; không lọc trả 8 dòng và bộ lọc không khớp trả rỗng.
-
-[Lượt kiểm tra chung sau M5](pytest-core-milestones.txt) đạt đủ 8 test core, trước khi triển khai stretch.
-
-Stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5, cập nhật `pytest-edge.txt` và thêm `pytest-stretch.txt` nếu làm S1.
-
-## Môi trường và lệnh kiểm tra
-
-Môi trường thực tế được ghi trong [setup-environment.txt](setup-environment.txt). Các lệnh setup:
+Thông tin phiên bản thực tế nằm trong [setup-environment.txt](setup-environment.txt). Lệnh tạo môi trường ban đầu:
 
 ```bash
 uv venv --python /usr/bin/python3 .venv
 uv pip install --python .venv/bin/python -r lab/config/requirements.txt
 ```
 
-Các lệnh dưới kiểm tra phạm vi M1–M2. Chúng dùng tên mới để giữ nguyên bằng chứng đã lưu:
+Các lệnh tự kiểm trên bản hoàn thiện:
+
+```bash
+uv run --no-project python lab/tools/check_frozen.py
+uv run --no-project python lab/tools/test_lab.py lab/tests/autograder -q -m 'not stretch'
+uv run --no-project python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py -q
+uv run --no-project python lab/tools/test_lab.py lab/tests/autograder -q -m stretch
+uv run --no-project python lab/tools/test_lab.py lab/tests/test_content_scope.py -q
+uv run --no-project python lab/src/template.py
+```
+
+Để lưu lượt mới, dùng tên khác và giữ exit code của pipeline, ví dụ:
 
 ```bash
 set -o pipefail
-uv run --no-project python lab/tools/check_frozen.py 2>&1 | tee lab/results/frozen-m2-recheck.txt
-uv run --no-project python lab/tools/test_lab.py lab/tests/autograder -k 'm1 or m2' -v 2>&1 | tee lab/results/pytest-m1-m2-recheck.txt
-uv run --no-project python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py lab/tests/test_content_scope.py -q 2>&1 | tee lab/results/pytest-m2-support-recheck.txt
+uv run --no-project python lab/tools/test_lab.py lab/tests/autograder -q -m 'not stretch' 2>&1 | tee lab/results/pytest-core-recheck.txt
 ```
 
-Đọc summary và exit code của từng lệnh. Khi lưu lượt kiểm tra tiếp theo, dùng tên mới để giữ kết quả cũ. Không sửa tay log hoặc JSON, không commit secret hay toàn bộ warehouse tạm.
+Manifest được giữ nguyên từ kết quả M1. Có thể tạo lại bản sao bằng lệnh trong [hướng dẫn](../../docs/student_guide.md); không chỉnh tay snapshot hoặc các trường cấu hình.
 
-Có thể tạo lại manifest theo lệnh trong [hướng dẫn M1](../../docs/student_guide.md). Dùng tên bản sao mới khi kiểm tra bổ sung:
+## Các lượt trước khi hoàn thiện
 
-```bash
-uv run --no-project python -c "import sys,tempfile,shutil; from pathlib import Path; sys.path.insert(0,'lab/src'); import template; result=template.run_time_travel_proof(Path(tempfile.mkdtemp(prefix='lab19_'))); shutil.copyfile(result['manifest_path'],'lab/results/run_manifest-review.json')"
-```
+<details>
+<summary>Log ban đầu và kiểm tra theo tiến độ</summary>
 
-## Các lượt chạy ban đầu
+- [Core starter](baseline-core.txt), [edge starter](baseline-edge.txt) và [smoke starter](baseline-smoke.txt): trạng thái trước khi làm TODO.
+- [Môi trường lúc setup](setup-environment.txt), [FROZEN lúc setup](setup-frozen.txt).
+- [Test M1 lần đầu](pytest-m1.txt), [edge tại M1](pytest-edge-m1.txt), [nội dung tại M1](pytest-content-m1.txt), [FROZEN M1](frozen-m1.txt).
+- [M1–M2 trước audit](pytest-m1-m2.txt), [kiểm tra hỗ trợ M2](pytest-m2-support.txt), [smoke M2](smoke-m2.txt), [FROZEN M2](frozen-m2.txt).
+- [Kiểm tra hỗ trợ ở lượt audit M2](pytest-m2-support-audit.txt), [log audit riêng](m2-audit.txt), [FROZEN ở lượt audit](frozen-m2-audit.txt).
+- [Core sau M5](pytest-core-milestones.txt): đủ 8 test trước khi triển khai S1.
+- [Kiểm tra liên kết trước khi tạo file audit](pytest-content-before-audit.txt): một liên kết chưa có file đích; sau khi audit tạo bằng chứng, lượt tổng kiểm nội dung đạt đủ 5 test.
 
-| File | Ý nghĩa |
-|---|---|
-| [baseline-core.txt](baseline-core.txt) | 8 test core thất bại trước khi triển khai TODO |
-| [baseline-edge.txt](baseline-edge.txt) | 20 test biên và FROZEN đạt ở trạng thái starter |
-| [baseline-smoke.txt](baseline-smoke.txt) | Starter chạy không crash, các giá trị vẫn là placeholder |
-| [setup-frozen.txt](setup-frozen.txt) | File khóa nguyên vẹn lúc setup |
-| [pytest-m1.txt](pytest-m1.txt) | Hai test M1 đạt sau triển khai lần đầu |
+Các log giữ nguyên output từng lượt. Bản edge và nội dung cũ đã được lưu riêng trước khi tạo log tổng kiểm mới.
 
-Các log ban đầu giữ nguyên để phân biệt trạng thái trước và sau khi hoàn thiện M1. Smoke không crash chỉ xác nhận chương trình chạy được; việc hoàn thành M1 được đối chiếu bằng test, code và kết quả dữ liệu.
+</details>

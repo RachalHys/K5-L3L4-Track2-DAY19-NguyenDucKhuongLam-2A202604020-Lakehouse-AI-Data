@@ -1,0 +1,79 @@
+{
+  "created_at_utc": "2026-12-03T16:39:58.413387+00:00",
+  "milestones": {
+    "M1": {
+      "manifest_fields": 7,
+      "historical_rows": 8,
+      "latest_rows": 8,
+      "current_snapshot_unchanged": true,
+      "available_points": 25
+    },
+    "M2": {
+      "observed": {
+        "direct_read_count": 8,
+        "direct_write_blocked": true,
+        "catalog_count_after_write": 9,
+        "catalog_snapshot_advanced": true
+      },
+      "available_points": 10
+    },
+    "M3": {
+      "observed": {
+        "present_in_latest": false,
+        "present_in_prior_snapshot": true,
+        "physical_file_exists_after_delete": true,
+        "prior_snapshot_readable_after_expire": false,
+        "physical_file_exists_after_expire_before_orphan": true,
+        "physical_file_exists_after_orphan_cleanup": false,
+        "removed_orphan_files": [
+          "data/part-17e6db0edf.jsonl"
+        ]
+      },
+      "original_rows_preserved": true,
+      "available_points": 25
+    },
+    "M4": {
+      "observed": {
+        "initial_embed_calls": 8,
+        "incremental_embed_calls": 2,
+        "cutover_dim128_calls": 8,
+        "total_embedding_rows": 18,
+        "has_both_dim64_and_dim128": true
+      },
+      "real_vectors_and_replay_verified": true,
+      "available_points": 25
+    },
+    "M5": {
+      "observed": {
+        "total_files": 4,
+        "files_scanned": 1,
+        "files_pruned": 3,
+        "matched_chunk_ids": [
+          "CHUNK-COD-01A",
+          "CHUNK-COD-01B"
+        ]
+      },
+      "matches_full_scan": true,
+      "available_points": 15
+    },
+    "S1": {
+      "observed": {
+        "format_version_after_upgrade": 3,
+        "v2_snapshot_count": 8,
+        "v3_snapshot_count": 7,
+        "puffin_dv_created": true,
+        "row_ids_present": true
+      },
+      "sidecar_count": 1,
+      "exact_deleted_chunk_and_row_ids_verified": true,
+      "available_bonus": 5
+    }
+  },
+  "frozen": {
+    "checked": 17,
+    "issues": []
+  },
+  "report_format_and_links_valid": true,
+  "signatures_preserved": true,
+  "template_sha256": "678eeeaccef16a7e8038d2454bcf208e29189bd7fc277d2735fdf35e5006e153"
+}

@@ -16,6 +16,8 @@
 
 Bài lab sử dụng dữ liệu chính sách LogiX-VN để thực hành quản lý dữ liệu có phiên bản. Các phần lần lượt kiểm tra time travel bằng run manifest, đọc/ghi qua catalog, xóa dữ liệu qua các bước bảo trì, cập nhật vector theo hash và partition pruning.
 
+Phần stretch quan sát nâng định dạng bảng từ v2 lên v3, xóa một đoạn tài liệu và đọc lại các snapshot trước, sau thay đổi.
+
 Môi trường được tạo bằng uv với đúng các gói của đề. Engine lưu dữ liệu bằng JSON/JSONL để mô phỏng lakehouse; embedder tạo vector bằng hash và không tải model Qwen.
 
 ## 3. Kết quả và bằng chứng
@@ -88,7 +90,9 @@ Truy vấn trả đúng hai đoạn chính sách COD: CHUNK-COD-01A và CHUNK-CO
 
 ### Stretch S1: v2→v3 (tùy chọn, +5)
 
-Chưa thực hiện.
+Bảng định dạng v2 được nạp corpus v1, sau đó nâng metadata lên v3 và xóa CHUNK-SLA-04B. Snapshot trước thay đổi vẫn đọc được 8 dòng; snapshot sau xóa còn 7 dòng, có row ID và giữ nguyên nội dung của các dòng còn lại.
+
+Hai test stretch đạt. Kiểm tra bổ sung xác nhận đúng một chunk bị xóa, row ID của các dòng còn lại không đổi và sidecar trỏ đúng row ID bị xóa. File này là JSON mô phỏng deletion vector, chưa phải Puffin binary chuẩn. Phần SQL DuckDB được đọc để đối chiếu cách dùng time travel và pruning, chưa chạy trên một môi trường Iceberg thực tế.
 
 ### Bằng chứng
 
@@ -99,9 +103,9 @@ Chưa thực hiện.
 | M3 | [Hai test đạt](../../lab/results/pytest-m3.txt), [ba giai đoạn xóa](../../lab/results/m3-observations.json) |
 | M4 | [Hai test đạt](../../lab/results/pytest-m4.txt), [các lượt nhúng và kiểm tra bổ sung](../../lab/results/m4-observations.json) |
 | M5 | [Test đạt](../../lab/results/pytest-m5.txt), [plan và đối chiếu với lọc toàn bộ dữ liệu](../../lab/results/m5-observations.json) |
-| Tính toàn vẹn | [Kiểm tra FROZEN](../../lab/results/frozen-m1.txt), [kiểm tra biên và FROZEN](../../lab/results/pytest-edge.txt) |
-| Tài liệu | [Kiểm tra nội dung](../../lab/results/pytest-content.txt) và [lệnh tái lập, các lượt chạy ban đầu](../../lab/results/README.md) |
-| Rà soát M2 | [FROZEN](../../lab/results/frozen-m2.txt), [kiểm tra biên và tài liệu](../../lab/results/pytest-m2-support.txt), [smoke](../../lab/results/smoke-m2.txt) |
+| S1 | [Hai test đạt](../../lab/results/pytest-stretch.txt), [snapshot, row ID và sidecar](../../lab/results/s1-observations.json) |
+
+Các lượt tổng kiểm và mốc triển khai được tập hợp trong [danh mục bằng chứng](../../lab/results/README.md).
 
 ## 4. Quyết định kỹ thuật
 
@@ -111,18 +115,23 @@ Khóa vector có cả model và số chiều để tránh dùng lại vector c�
 
 ## 5. Khó khăn và cách xử lý
 
-Điểm cần chú ý là snapshot ID dùng để xác định phiên bản dữ liệu cần đọc. Bài làm lấy ID do engine trả về, lưu vào manifest rồi dùng ID đọc từ file để truy vấn. Sau khi đọc lịch sử, snapshot hiện tại được đối chiếu với snapshot v2 để kiểm tra bảng vẫn giữ phiên bản mới. Kết quả test ở bản khung và sau triển khai được lưu riêng để theo dõi thay đổi.
+Điểm cần chú ý là snapshot ID dùng để xác định phiên bản dữ liệu cần đọc. Bài làm lấy ID do engine trả về, lưu vào manifest rồi dùng ID đọc từ file để truy vấn. Sau khi đọc lịch sử, snapshot hiện tại được đối chiếu với snapshot v2 để kiểm tra bảng vẫn giữ phiên bản mới.
+
+Kiểm tra tài liệu từng phát hiện liên kết tới file audit chưa được tạo. Sau khi sinh file từ lượt chạy kiểm chứng, các liên kết được kiểm tra lại và đạt. Log trước và sau khi xử lý được giữ riêng trong danh mục bằng chứng.
 
 ## 6. Tự đánh giá và sử dụng AI
 
-Cả năm milestone core đã hoàn thành các TODO và đạt các test tương ứng, với kết quả được trình bày ở mục 3. Stretch chưa thực hiện.
+Cả năm milestone core đạt [8/8 test](../../lab/results/pytest-core.txt); stretch đạt [2/2 test riêng](../../lab/results/pytest-stretch.txt). Các điều kiện trọng tâm của M1, M3 và M4 đã được đối chiếu qua dữ liệu lịch sử, ba giai đoạn xóa và số lần gọi embedder. Phần stretch được ghi riêng ngoài 100 điểm core theo rubric.
 
-Tôi sử dụng Codex (OpenAI) hỗ trợ tìm hiểu các khái niệm lakehouse; trao đổi, hoàn thiện cách xử lý các milestone core và rà soát code. Nội dung trao đổi tập trung vào cách ghim phiên bản dữ liệu, phân biệt các giai đoạn xóa, chọn khóa vector và giải thích partition pruning. Công cụ cũng hỗ trợ phân tích kết quả kiểm tra và góp ý cách trình bày báo cáo.
+Kiểm tra biên và FROZEN đạt [20 test](../../lab/results/pytest-edge.txt); [17/17 file khóa](../../lab/results/frozen-final.txt) khớp bản phát hành. Phần kiểm tra nội dung tài liệu đạt [5 test](../../lab/results/pytest-content.txt). Các kết quả này thuộc phạm vi engine mô phỏng của đề.
 
-Việc kiểm chứng gồm chạy chương trình và autograder, mở lại bảng qua catalog, đối chiếu nội dung và hash với dữ liệu nguồn, kiểm tra snapshot sau time travel và sau khi ghi thêm dữ liệu. Thao tác ghi trực tiếp cũng được thử để xác nhận bị chặn. Các file khóa được kiểm tra bằng FROZEN; log và manifest được giữ nguyên từ kết quả chạy thực tế.
+Tôi sử dụng Codex (OpenAI) hỗ trợ tìm hiểu các khái niệm lakehouse; trao đổi cách triển khai, hoàn thiện bài làm và rà soát code. Nội dung trao đổi tập trung vào cách ghim snapshot, phân biệt các giai đoạn xóa, chọn khóa vector và giải thích kết quả pruning, nâng định dạng bảng. Công cụ cũng hỗ trợ phân tích kết quả kiểm tra và góp ý cách trình bày báo cáo.
+
+Việc kiểm chứng gồm chạy chương trình và autograder, mở lại bảng qua catalog, đối chiếu dữ liệu nguồn và kiểm tra trạng thái file theo từng bước. Các kiểm tra bổ sung đối chiếu vector, kết quả lọc toàn bộ dữ liệu, row ID và sidecar xóa. Log và manifest được giữ nguyên từ kết quả chạy thực tế.
 
 ## 7. Tài liệu tham khảo
 
 - [Hướng dẫn thực hành](../../docs/student_guide.md) và [bài tập](../../docs/exercises.md): trình tự thực hiện và hợp đồng đầu ra.
 - [Checkpoint](../../docs/CHECKPOINTS.md), [rubric](../../docs/RUBRIC.md), [quy định](../../docs/RULES.md) và [cách nộp](../../docs/SUBMISSION.md): tiêu chí hoàn thành và bằng chứng.
 - [Phạm vi mô phỏng](../../docs/references/README.md), [engine được cấp](../../lab/src/lakehouse_engine.py) và [code bài làm](../../lab/src/template.py): cơ sở giải thích hành vi đọc snapshot.
+- [SQL tham khảo của đề](../../docs/references/duckdb/iceberg_duckdb_reference.sql): đối chiếu cách biểu diễn thao tác trên môi trường Iceberg thực tế.

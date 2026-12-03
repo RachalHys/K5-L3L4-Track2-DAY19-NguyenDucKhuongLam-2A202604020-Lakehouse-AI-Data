@@ -1,0 +1,31 @@
+...F.                                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_document_links_and_rendering_assets_stay_inside_this_repository _____
+
+    def test_document_links_and_rendering_assets_stay_inside_this_repository():
+        html_path = ROOT / "docs/guide/index.html"
+        parser = ResourceParser()
+        parser.feed(html_path.read_text(encoding="utf-8"))
+        for resource in parser.resources:
+            assert not resource.startswith(("http:", "https:", "//")), resource
+            target = (html_path.parent / resource).resolve()
+            assert target.is_relative_to(ROOT) and target.is_file(), resource
+        for source in teaching_files():
+            if source.suffix != ".md":
+                continue
+            for href in re.findall(r'\]\(([^)]+)\)', source.read_text(encoding="utf-8")):
+                if href.startswith(("http:", "https:", "mailto:", "#")):
+                    continue
+                target = (source.parent / href.split("#")[0]).resolve()
+>               assert target.is_relative_to(ROOT) and target.exists(), (source, href)
+E               AssertionError: (PosixPath('/home/rachal/projects/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/lab/results/README.md'), 'ta-review.json')
+E               assert (True and False)
+E                +  where True = is_relative_to(PosixPath('/home/rachal/projects/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data'))
+E                +    where is_relative_to = PosixPath('/home/rachal/projects/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/lab/results/ta-review.json').is_relative_to
+E                +  and   False = exists()
+E                +    where exists = PosixPath('/home/rachal/projects/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/lab/results/ta-review.json').exists
+
+lab/tests/test_content_scope.py:85: AssertionError
+=========================== short test summary info ============================
+FAILED lab/tests/test_content_scope.py::test_document_links_and_rendering_assets_stay_inside_this_repository
+1 failed, 4 passed in 0.03s

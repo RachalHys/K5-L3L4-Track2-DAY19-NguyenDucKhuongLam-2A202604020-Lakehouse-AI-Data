@@ -1,0 +1,27 @@
+{
+  "result": {
+    "format_version_after_upgrade": 3,
+    "v2_snapshot_count": 8,
+    "v3_snapshot_count": 7,
+    "puffin_dv_created": true,
+    "row_ids_present": true
+  },
+  "snapshot_formats": [
+    2,
+    3
+  ],
+  "deleted_chunk_ids": [
+    "CHUNK-SLA-04B"
+  ],
+  "sidecars": [
+    {
+      "format": "iceberg-v3-puffin-dv",
+      "referenced_data_file": "data/part-cfc0ee21f6.jsonl",
+      "deleted_row_ids": [
+        8
+      ]
+    }
+  ],
+  "surviving_rows_and_ids_preserved": true,
+  "row_ids_unique": true
+}
