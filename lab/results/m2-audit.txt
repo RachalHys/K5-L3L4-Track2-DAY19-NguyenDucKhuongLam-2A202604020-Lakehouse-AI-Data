@@ -1,0 +1,4 @@
+PASS: original_nested_directory - 8 rows -> 9 rows; denied write changed no files
+PASS: default_directory - 8 rows -> 9 rows; denied write changed no files
+PASS: three_row_input - 3 rows -> 4 rows; denied write changed no files
+PASS: source data unchanged; observations saved to lab/results/m2-audit.json

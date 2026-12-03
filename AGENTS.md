@@ -14,8 +14,11 @@
   function signatures and return contracts. Keep the supplied engine, raw data,
   tests, configuration, FROZEN manifest and original assignment docs intact.
 - The user authorizes AI assistance for code, report drafting and documentation
-  under the coach's permission. Include one concise, accurate tool/purpose
-  disclosure in the report. Never invent results, personal actions or measurements.
+  under the coach's permission. Include an accurate, specific disclosure of the
+  tool, support topics and verification method in the report; do not shorten it
+  to a vague acknowledgment. Never invent results, personal actions or measurements.
+  Keep this disclosure proportionate: describe support concretely without splitting
+  authorship by task, implying sole AI authorship, or claiming unperformed work.
 - Keep the seven-section Day19 report format and its M1–M5/S1 subsections.
   Use the earlier report only as a writing-style reference: natural, professional,
   concise Vietnamese, with implementation, observations and their meaning.
@@ -30,4 +33,7 @@
   Preserve pipeline exit codes when using tee. Run the supplied test wrapper.
 - Before an authorized commit/push, inspect the diff, check relevant tests and
   FROZEN, and verify evidence links. Keep work checkpoints outside deliverables
-  under `~/.local/share/codex-work/`. Do not advance to another milestone implicitly.
+  under `~/.local/share/codex-work/`. Major commits must be at least five real
+  minutes apart; never backdate timestamps. Audit from the TA's rubric perspective.
+  Do not advance to another milestone implicitly; explicit authorization to finish
+  the entire lab covers remaining core milestones and the optional stretch.

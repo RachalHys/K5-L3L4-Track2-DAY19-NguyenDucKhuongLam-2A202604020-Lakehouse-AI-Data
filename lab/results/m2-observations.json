@@ -1,0 +1,19 @@
+{
+  "result": {
+    "direct_read_count": 8,
+    "direct_write_blocked": true,
+    "catalog_count_after_write": 9,
+    "catalog_snapshot_advanced": true
+  },
+  "snapshot_before": 1001,
+  "snapshot_after": 1002,
+  "current_snapshot": 1002,
+  "prior_snapshot_count": 8,
+  "added_chunk_ids": [
+    "CHUNK-CATALOG-EXTRA"
+  ],
+  "original_rows_preserved": true,
+  "old_metadata_direct_read_count_after_catalog_write": 8,
+  "direct_write_error": "Direct path access is READ-ONLY: atomic writes require attaching via LocalIcebergCatalog.",
+  "blocked_direct_write_preserved_catalog": true
+}

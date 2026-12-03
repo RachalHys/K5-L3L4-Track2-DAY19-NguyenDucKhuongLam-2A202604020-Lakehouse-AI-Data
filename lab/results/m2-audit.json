@@ -1,0 +1,48 @@
+{
+  "template_sha256": "130bccfd7fa7df1fe37e36f2ae438f076574e8eff1152bdc5b7c73d40ffdd1b8",
+  "checks": [
+    {
+      "case": "original_nested_directory",
+      "result": {
+        "direct_read_count": 8,
+        "direct_write_blocked": true,
+        "catalog_count_after_write": 9,
+        "catalog_snapshot_advanced": true
+      },
+      "snapshot_before": 1001,
+      "snapshot_after": 1002,
+      "blocked_write_preserved_all_files": true,
+      "original_rows_preserved": true,
+      "old_metadata_still_reads_original_count": true
+    },
+    {
+      "case": "default_directory",
+      "result": {
+        "direct_read_count": 8,
+        "direct_write_blocked": true,
+        "catalog_count_after_write": 9,
+        "catalog_snapshot_advanced": true
+      },
+      "snapshot_before": 1001,
+      "snapshot_after": 1002,
+      "blocked_write_preserved_all_files": true,
+      "original_rows_preserved": true,
+      "old_metadata_still_reads_original_count": true
+    },
+    {
+      "case": "three_row_input",
+      "result": {
+        "direct_read_count": 3,
+        "direct_write_blocked": true,
+        "catalog_count_after_write": 4,
+        "catalog_snapshot_advanced": true
+      },
+      "snapshot_before": 1001,
+      "snapshot_after": 1002,
+      "blocked_write_preserved_all_files": true,
+      "original_rows_preserved": true,
+      "old_metadata_still_reads_original_count": true
+    }
+  ],
+  "supplied_input_unchanged": true
+}

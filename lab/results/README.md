@@ -6,6 +6,7 @@
 
 | Phạm vi | Bằng chứng | Kết quả |
 |---|---|---|
+| Phần triển khai | [Code M1](../src/template.py) | Hoàn thiện TODO1 và TODO2, giữ nguyên chữ ký hàm |
 | Hai test M1 | [Lượt rà soát](pytest-m1-review.txt) | 2 đạt, 8 test khác không được chọn |
 | Quan sát M1 | [Kết quả đọc dữ liệu](m1-proof.txt) | Snapshot 1001 có COD 1.5%, snapshot 1002 có COD 2.0%; snapshot hiện tại vẫn là 1002 |
 | Run manifest | [File do M1 tạo](run_manifest.json) | Ghim snapshot 1001 cùng model, dimension, prompt và index |
@@ -15,7 +16,20 @@
 
 Lượt quan sát mở lại bảng qua catalog và kiểm tra đủ 8 chunk ở mỗi phiên bản. Nội dung được đối chiếu với corpus tương ứng; từng hash được đối chiếu với nội dung chunk. Manifest được sao chép nguyên trạng từ warehouse tạm. Đường dẫn tạm trong log phản ánh lần chạy đó và có thể không còn tồn tại ở máy khác.
 
-Code và bằng chứng M1 được lưu cùng báo cáo trong commit milestone; xem lịch sử Git để xác định mốc. M2–M5 và stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5 và cập nhật `pytest-edge.txt`; nếu làm S1, thêm `pytest-stretch.txt` theo hướng dẫn nộp bài. Log M1 không thay cho kết quả core toàn bài.
+Mốc triển khai M1: [f072ef1 — Complete M1 time travel proof and report](https://github.com/RachalHys/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/commit/f072ef1d3ea5345928772aafe4ddfb5334a5d662). Bảng trên dẫn các log và manifest của mốc này.
+
+## Kết quả M2
+
+| Phạm vi | Bằng chứng | Kết quả |
+|---|---|---|
+| M1–M2 | [Log autograder](pytest-m1-m2.txt) | 3 đạt, 7 test khác không được chọn |
+| Quan sát M2 | [Kết quả đọc và ghi](m2-observations.json) | Direct path đọc 8 dòng và chặn ghi; catalog ghi thành 9 dòng, snapshot tiến từ 1001 sang 1002 |
+| Tính toàn vẹn và tài liệu | [FROZEN](frozen-m2.txt), [kiểm tra biên và tài liệu](pytest-m2-support.txt) | 17/17 file khóa khớp; 25 test đạt |
+| Chạy chương trình | [Smoke](smoke-m2.txt) | Không crash; M1 và M2 có kết quả, các phần còn lại vẫn là placeholder |
+
+Lượt quan sát mở lại bảng sau khi chạy M2, xác nhận 8 dòng gốc được giữ nguyên và chỉ có một chunk bổ sung. Lần ghi bị chặn không thêm dòng X hoặc thay đổi catalog. Reader giữ đường dẫn metadata cũ vẫn đọc 8 dòng sau khi catalog cập nhật. [Audit bổ sung](m2-audit.json) kiểm tra cả thư mục mặc định và bộ dữ liệu ba dòng; [log audit](m2-audit.txt) được giữ riêng.
+
+M3–M5 và stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5 và cập nhật `pytest-edge.txt`; nếu làm S1, thêm `pytest-stretch.txt` theo hướng dẫn nộp bài.
 
 ## Môi trường và lệnh kiểm tra
 
@@ -26,14 +40,13 @@ uv venv --python /usr/bin/python3 .venv
 uv pip install --python .venv/bin/python -r lab/config/requirements.txt
 ```
 
-Các lệnh kiểm tra M1 và lưu log:
+Các lệnh dưới kiểm tra phạm vi M1–M2. Chúng dùng tên mới để giữ nguyên bằng chứng đã lưu:
 
 ```bash
 set -o pipefail
-uv run --no-project python lab/tools/check_frozen.py 2>&1 | tee lab/results/frozen-m1.txt
-uv run --no-project python lab/tools/test_lab.py lab/tests/autograder -k m1 -v 2>&1 | tee lab/results/pytest-m1-review.txt
-uv run --no-project python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py -q 2>&1 | tee lab/results/pytest-edge.txt
-uv run --no-project python lab/tools/test_lab.py lab/tests/test_content_scope.py -q 2>&1 | tee lab/results/pytest-content.txt
+uv run --no-project python lab/tools/check_frozen.py 2>&1 | tee lab/results/frozen-m2-recheck.txt
+uv run --no-project python lab/tools/test_lab.py lab/tests/autograder -k 'm1 or m2' -v 2>&1 | tee lab/results/pytest-m1-m2-recheck.txt
+uv run --no-project python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py lab/tests/test_content_scope.py -q 2>&1 | tee lab/results/pytest-m2-support-recheck.txt
 ```
 
 Đọc summary và exit code của từng lệnh. Khi lưu lượt kiểm tra tiếp theo, dùng tên mới để giữ kết quả cũ. Không sửa tay log hoặc JSON, không commit secret hay toàn bộ warehouse tạm.
