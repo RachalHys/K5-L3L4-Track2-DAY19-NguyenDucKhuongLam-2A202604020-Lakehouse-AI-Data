@@ -33,7 +33,7 @@
   Preserve pipeline exit codes when using tee. Run the supplied test wrapper.
 - Before an authorized commit/push, inspect the diff, check relevant tests and
   FROZEN, and verify evidence links. Keep work checkpoints outside deliverables
-  under `~/.local/share/codex-work/`. Major commits must be at least five real
+  under `~/.local/share/codex-work/`. Major commits must be at least ten real
   minutes apart; never backdate timestamps. Audit from the TA's rubric perspective.
   Do not advance to another milestone implicitly; explicit authorization to finish
   the entire lab covers remaining core milestones and the optional stretch.

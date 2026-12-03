@@ -33,7 +33,11 @@ Lượt quan sát mở lại bảng sau khi chạy M2, xác nhận 8 dòng gốc
 
 [Hai test M3 đạt](pytest-m3.txt). [Quan sát ba giai đoạn](m3-observations.json) ghi nhận: sau logical delete, latest có 8 dòng, snapshot trước xóa có 9 dòng và file thu hồi còn; sau expire, snapshot cũ không đọc qua catalog nhưng file còn; sau cleanup, file bị xóa. Kiểm tra thêm xác nhận 8 dòng gốc được giữ nguyên.
 
-M4–M5 và stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5 và cập nhật `pytest-edge.txt`; nếu làm S1, thêm `pytest-stretch.txt` theo hướng dẫn nộp bài.
+## Kết quả M4
+
+[Hai test M4 đạt](pytest-m4.txt). [Quan sát re-embed](m4-observations.json) ghi nhận số lần gọi 8, 2, 8 và tổng 18 dòng vector, gồm 10 dòng 64d và 8 dòng 128d. Hai đoạn đổi nội dung được đối chiếu với corpus. Kiểm tra thêm về chạy lặp, đổi model, nội dung trùng, chiều dài/chuẩn vector và bảo toàn đầu vào đều đạt.
+
+M5 và stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5 và cập nhật `pytest-edge.txt`; nếu làm S1, thêm `pytest-stretch.txt` theo hướng dẫn nộp bài.
 
 ## Môi trường và lệnh kiểm tra
 

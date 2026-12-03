@@ -1,0 +1,19 @@
+{
+  "initial_embed_calls": 8,
+  "incremental_embed_calls": 2,
+  "cutover_dim128_calls": 8,
+  "total_embedding_rows": 18,
+  "changed_chunk_ids": [
+    "CHUNK-COD-01A",
+    "CHUNK-COD-01B"
+  ],
+  "dimension_row_counts": {
+    "64": 10,
+    "128": 8
+  },
+  "replay_calls": 0,
+  "model_change_calls": 8,
+  "duplicate_content_calls": 1,
+  "vector_lengths_and_norms_valid": true,
+  "inputs_and_prior_vectors_preserved": true
+}

@@ -16,7 +16,7 @@
 
 Bài lab sử dụng dữ liệu chính sách LogiX-VN để tìm hiểu cách quản lý và truy lại dữ liệu đã dùng cho một lượt chạy AI. M1 lưu run manifest, cập nhật chính sách từ v1 sang v2 rồi đọc lại bản cũ. M2 so sánh đọc trực tiếp theo đường dẫn với đọc và ghi qua catalog.
 
-M3 tiếp tục quan sát dữ liệu thu hồi qua ba bước: xóa logic, expire snapshot và dọn file không còn được tham chiếu. Môi trường Python được tách riêng bằng uv và cài đúng các gói của đề. Bài thực hành chạy cục bộ trên engine JSON/JSONL mô phỏng lakehouse.
+M3 quan sát dữ liệu thu hồi qua ba bước: xóa logic, expire snapshot và dọn file không còn được tham chiếu. M4 cập nhật vector theo nội dung thay đổi và giữ các cấu hình vector cùng tồn tại. Môi trường Python được tách riêng bằng uv và cài đúng các gói của đề. Bài thực hành chạy cục bộ trên engine JSON/JSONL mô phỏng lakehouse.
 
 ## 3. Kết quả và bằng chứng
 
@@ -66,7 +66,15 @@ Kết quả cho thấy xóa logic làm thay đổi dữ liệu nhìn thấy, exp
 
 ### M4 — Hash-Keyed Incremental Re-Embed
 
-Chưa thực hiện.
+Mỗi vector được nhận diện bằng bộ ba gồm hash nội dung, model và số chiều. Các dòng vector cũ được giữ lại; chương trình chỉ gọi embedder khi chưa có khóa tương ứng, đồng thời ghi nhận khóa mới ngay để tránh nhúng trùng trong cùng lượt.
+
+| Lượt xử lý | Số lần gọi embedder | Tổng dòng vector sau lượt |
+|---|---:|---:|
+| Corpus v1 ở 64 chiều | 8 | 8 |
+| Corpus v2 ở 64 chiều | 2 | 10 |
+| Corpus v2 ở 128 chiều | 8 | 18 |
+
+Hai lần gọi ở lượt cập nhật tương ứng đúng hai đoạn COD thay đổi. Sau chuyển chiều, vector 64 và 128 chiều cùng tồn tại. Hai test M4 đạt; kiểm tra bổ sung xác nhận chạy lại cùng cấu hình không gọi embedder, đổi model tạo vector mới và nội dung trùng trong một lượt chỉ được nhúng một lần. Vector có đúng số chiều, còn dữ liệu đầu vào và vector cũ được giữ nguyên.
 
 ### M5 — Partition Pruning
 
@@ -83,6 +91,7 @@ Chưa thực hiện.
 | M1 | [Hai test đạt](../../lab/results/pytest-m1-review.txt), [kết quả quan sát](../../lab/results/m1-proof.txt), [run manifest](../../lab/results/run_manifest.json) |
 | M2 | [Ba test M1–M2 đạt](../../lab/results/pytest-m1-m2.txt), [kết quả đọc và ghi](../../lab/results/m2-observations.json) |
 | M3 | [Hai test đạt](../../lab/results/pytest-m3.txt), [ba giai đoạn xóa](../../lab/results/m3-observations.json) |
+| M4 | [Hai test đạt](../../lab/results/pytest-m4.txt), [các lượt nhúng và kiểm tra bổ sung](../../lab/results/m4-observations.json) |
 | Tính toàn vẹn | [Kiểm tra FROZEN](../../lab/results/frozen-m1.txt), [kiểm tra biên và FROZEN](../../lab/results/pytest-edge.txt) |
 | Tài liệu | [Kiểm tra nội dung](../../lab/results/pytest-content.txt) và [lệnh tái lập, các lượt chạy ban đầu](../../lab/results/README.md) |
 | Rà soát M2 | [FROZEN](../../lab/results/frozen-m2.txt), [kiểm tra biên và tài liệu](../../lab/results/pytest-m2-support.txt), [smoke](../../lab/results/smoke-m2.txt) |
@@ -95,15 +104,17 @@ Run manifest được lưu trước khi cập nhật bảng để ghi nhận d�
 
 Đoạn thu hồi ở M3 được ghi riêng để có thể theo dõi và xóa file đó mà vẫn giữ file chứa dữ liệu còn sử dụng. Các trạng thái được ghi nhận trước khi chạy bước bảo trì tiếp theo để phân biệt tác dụng của từng thao tác.
 
+Khóa vector có cả model và số chiều để tránh dùng lại vector của cấu hình khác. Việc giữ dòng cũ giúp chuyển cấu hình mà vẫn còn dữ liệu của phiên bản trước, đổi lại cần lưu nhiều dòng hơn. Embedder trong lab tạo vector bằng hash, chưa đánh giá chất lượng tìm kiếm ngữ nghĩa.
+
 ## 5. Khó khăn và cách xử lý
 
 Điểm cần chú ý là snapshot ID dùng để xác định phiên bản dữ liệu cần đọc. Bài làm lấy ID do engine trả về, lưu vào manifest rồi dùng ID đọc từ file để truy vấn. Sau khi đọc lịch sử, snapshot hiện tại được đối chiếu với snapshot v2 để kiểm tra bảng vẫn giữ phiên bản mới. Kết quả test ở bản khung và sau triển khai được lưu riêng để theo dõi thay đổi.
 
 ## 6. Tự đánh giá và sử dụng AI
 
-M1–M3 đã hoàn thành các TODO và đạt các test tương ứng, với kết quả được trình bày ở mục 3. M4–M5 và stretch chưa thực hiện.
+M1–M4 đã hoàn thành các TODO và đạt các test tương ứng, với kết quả được trình bày ở mục 3. M5 và stretch chưa thực hiện.
 
-Tôi sử dụng Codex (OpenAI) hỗ trợ tìm hiểu snapshot, catalog và run manifest; trao đổi, hoàn thiện cách xử lý M1–M3 và rà soát code. Nội dung trao đổi tập trung vào cách ghim phiên bản dữ liệu, vai trò của catalog và sự khác nhau giữa xóa logic, expire, cleanup. Công cụ cũng hỗ trợ phân tích kết quả kiểm tra và góp ý cách trình bày báo cáo.
+Tôi sử dụng Codex (OpenAI) hỗ trợ tìm hiểu các khái niệm lakehouse; trao đổi, hoàn thiện cách xử lý M1–M4 và rà soát code. Nội dung trao đổi tập trung vào cách ghim phiên bản dữ liệu, phân biệt các giai đoạn xóa và chọn khóa để cập nhật vector. Công cụ cũng hỗ trợ phân tích kết quả kiểm tra và góp ý cách trình bày báo cáo.
 
 Việc kiểm chứng gồm chạy chương trình và autograder, mở lại bảng qua catalog, đối chiếu nội dung và hash với dữ liệu nguồn, kiểm tra snapshot sau time travel và sau khi ghi thêm dữ liệu. Thao tác ghi trực tiếp cũng được thử để xác nhận bị chặn. Các file khóa được kiểm tra bằng FROZEN; log và manifest được giữ nguyên từ kết quả chạy thực tế.
 
