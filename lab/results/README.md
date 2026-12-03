@@ -1,10 +1,57 @@
 # Bằng chứng chạy bài — Lab 19
 
-Lưu log và manifest của bài Lakehouse tại đây theo [hướng dẫn nộp bài](../../docs/SUBMISSION.md). Repo đề bài chưa có kết quả của học viên; README này không phải bằng chứng đã hoàn thành bài.
+[Báo cáo cá nhân](../../report/individual/2A202604020_NguyenDucKhuongLam.md) trình bày cách làm và nhận xét theo mẫu của bài. Thư mục này lưu log chạy thật, run manifest và các lệnh tái lập từ root repo.
 
-- `pytest-core.txt`: kết quả tự kiểm M1–M5.
-- `pytest-edge.txt`: kết quả kiểm tra biên và FROZEN.
-- `run_manifest.json`: file do M1 tạo, ghim snapshot, model, dimension, prompt và index; sao chép nguyên trạng bằng lệnh trong hướng dẫn.
-- `pytest-stretch.txt`: chỉ cần khi làm phần S1 v2→v3 tùy chọn.
+## Kết quả M1
 
-Không sửa tay log hoặc manifest, không nộp output của người khác, không commit secret hay toàn bộ warehouse tạm.
+| Phạm vi | Bằng chứng | Kết quả |
+|---|---|---|
+| Hai test M1 | [Lượt rà soát](pytest-m1-review.txt) | 2 đạt, 8 test khác không được chọn |
+| Quan sát M1 | [Kết quả đọc dữ liệu](m1-proof.txt) | Snapshot 1001 có COD 1.5%, snapshot 1002 có COD 2.0%; snapshot hiện tại vẫn là 1002 |
+| Run manifest | [File do M1 tạo](run_manifest.json) | Ghim snapshot 1001 cùng model, dimension, prompt và index |
+| File khóa | [FROZEN](frozen-m1.txt) | 17/17 khớp bản phát hành |
+| Kiểm tra biên và FROZEN | [Log pytest](pytest-edge.txt) | 20 đạt |
+| Nội dung và liên kết tài liệu | [Log pytest](pytest-content.txt) | 5 đạt |
+
+Lượt quan sát mở lại bảng qua catalog và kiểm tra đủ 8 chunk ở mỗi phiên bản. Nội dung được đối chiếu với corpus tương ứng; từng hash được đối chiếu với nội dung chunk. Manifest được sao chép nguyên trạng từ warehouse tạm. Đường dẫn tạm trong log phản ánh lần chạy đó và có thể không còn tồn tại ở máy khác.
+
+Code và bằng chứng M1 được lưu cùng báo cáo trong commit milestone; xem lịch sử Git để xác định mốc. M2–M5 và stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5 và cập nhật `pytest-edge.txt`; nếu làm S1, thêm `pytest-stretch.txt` theo hướng dẫn nộp bài. Log M1 không thay cho kết quả core toàn bài.
+
+## Môi trường và lệnh kiểm tra
+
+Môi trường thực tế được ghi trong [setup-environment.txt](setup-environment.txt). Các lệnh setup:
+
+```bash
+uv venv --python /usr/bin/python3 .venv
+uv pip install --python .venv/bin/python -r lab/config/requirements.txt
+```
+
+Các lệnh kiểm tra M1 và lưu log:
+
+```bash
+set -o pipefail
+uv run --no-project python lab/tools/check_frozen.py 2>&1 | tee lab/results/frozen-m1.txt
+uv run --no-project python lab/tools/test_lab.py lab/tests/autograder -k m1 -v 2>&1 | tee lab/results/pytest-m1-review.txt
+uv run --no-project python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py -q 2>&1 | tee lab/results/pytest-edge.txt
+uv run --no-project python lab/tools/test_lab.py lab/tests/test_content_scope.py -q 2>&1 | tee lab/results/pytest-content.txt
+```
+
+Đọc summary và exit code của từng lệnh. Khi lưu lượt kiểm tra tiếp theo, dùng tên mới để giữ kết quả cũ. Không sửa tay log hoặc JSON, không commit secret hay toàn bộ warehouse tạm.
+
+Có thể tạo lại manifest theo lệnh trong [hướng dẫn M1](../../docs/student_guide.md). Dùng tên bản sao mới khi kiểm tra bổ sung:
+
+```bash
+uv run --no-project python -c "import sys,tempfile,shutil; from pathlib import Path; sys.path.insert(0,'lab/src'); import template; result=template.run_time_travel_proof(Path(tempfile.mkdtemp(prefix='lab19_'))); shutil.copyfile(result['manifest_path'],'lab/results/run_manifest-review.json')"
+```
+
+## Các lượt chạy ban đầu
+
+| File | Ý nghĩa |
+|---|---|
+| [baseline-core.txt](baseline-core.txt) | 8 test core thất bại trước khi triển khai TODO |
+| [baseline-edge.txt](baseline-edge.txt) | 20 test biên và FROZEN đạt ở trạng thái starter |
+| [baseline-smoke.txt](baseline-smoke.txt) | Starter chạy không crash, các giá trị vẫn là placeholder |
+| [setup-frozen.txt](setup-frozen.txt) | File khóa nguyên vẹn lúc setup |
+| [pytest-m1.txt](pytest-m1.txt) | Hai test M1 đạt sau triển khai lần đầu |
+
+Các log ban đầu giữ nguyên để phân biệt trạng thái trước và sau khi hoàn thiện M1. Smoke không crash chỉ xác nhận chương trình chạy được; việc hoàn thành M1 được đối chiếu bằng test, code và kết quả dữ liệu.

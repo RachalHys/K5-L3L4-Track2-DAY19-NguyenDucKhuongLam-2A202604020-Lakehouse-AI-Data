@@ -1,0 +1,21 @@
+{
+  "manifest_path": "/tmp/lab19_m1_verify_56nt6w_s/run_manifest.json",
+  "snap_v1": 1001,
+  "snap_v2": 1002,
+  "current_snapshot_after_time_travel": 1002,
+  "historical_cod_text": "Chinh sach thu ho COD LogiX-VN v1: Phi dich vu COD ap dung la 1.5% gia tri don hang tai 12 buu cuc Ha Noi.",
+  "latest_cod_text": "Chinh sach thu ho COD LogiX-VN v2: Phi dich vu COD cap nhat thanh 2.0% gia tri don hang ap dung tu thang 12/2026.",
+  "historical_chunk_hashes": [
+    "0c8eea1358c75859fd3efc413ee49792aad61cdb5652b7dcb06d99ea52552631",
+    "39e80c9e665ebc5a3f708ae8c8bcbee8eb3ce12545dfde21bb817fc35cf89aa5",
+    "ed5efaf1487eb859b74d494b3ef1893f32c45b9b80fff31a847dc244b7b8c03b",
+    "5ade2e4cc3bd2e060a5a108caf6b162eabc4126bf3b0cb588b10019f156cc736",
+    "61fa64af02c04682919bd5573865734177b0562ad641d8958c787dbec98f3b15",
+    "683682be36bb93761b4f6a8503acf921fbd1d068d7bc1351727d71817650ba83",
+    "9386a5629507675a3f169f6346fa2fda04d3f4d7109914cdc39ba3f6568db079",
+    "bf0161f87679d0cc1750bc18665e3381f4fe16ef31fd785048e30362209bf720"
+  ],
+  "read_did_not_rollback": true
+}
+Verified: all 8 historical/latest chunks match their input corpus, hashes match text, current snapshot remains v2.
+Copied generated manifest unchanged to lab/results/run_manifest.json.

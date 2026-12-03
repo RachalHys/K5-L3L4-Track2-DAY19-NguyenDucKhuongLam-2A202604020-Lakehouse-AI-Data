@@ -1,0 +1,14 @@
+uv 0.11.33 (x86_64-unknown-linux-gnu)
+Python: 3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]
+Executable: /home/rachal/projects/K5-L3L4-Track2-DAY19-NguyenDucKhuongLam-2A202604020-Lakehouse-AI-Data/.venv/bin/python
+Platform: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+NumPy: 2.0.2
+pytest: 8.4.2
+Checked 6 packages in 0.22ms
+All installed packages are compatible
+iniconfig==2.3.1
+numpy==2.0.2
+packaging==26.4
+pluggy==1.7.0
+pygments==2.21.0
+pytest==8.4.2
