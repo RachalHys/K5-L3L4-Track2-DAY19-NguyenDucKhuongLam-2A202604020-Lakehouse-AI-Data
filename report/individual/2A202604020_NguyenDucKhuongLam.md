@@ -16,7 +16,7 @@
 
 Bài lab sử dụng dữ liệu chính sách LogiX-VN để tìm hiểu cách quản lý và truy lại dữ liệu đã dùng cho một lượt chạy AI. M1 lưu run manifest, cập nhật chính sách từ v1 sang v2 rồi đọc lại bản cũ. M2 so sánh đọc trực tiếp theo đường dẫn với đọc và ghi qua catalog.
 
-Môi trường Python được tách riêng bằng uv và cài đúng các gói của đề. Bài thực hành chạy cục bộ trên engine JSON/JSONL mô phỏng lakehouse; các phần đã thực hiện chưa tạo embedding hay chạy trợ lý AI thật.
+M3 tiếp tục quan sát dữ liệu thu hồi qua ba bước: xóa logic, expire snapshot và dọn file không còn được tham chiếu. Môi trường Python được tách riêng bằng uv và cài đúng các gói của đề. Bài thực hành chạy cục bộ trên engine JSON/JSONL mô phỏng lakehouse.
 
 ## 3. Kết quả và bằng chứng
 
@@ -54,7 +54,15 @@ Kết quả cho thấy trong engine của lab, đường dẫn metadata cho phé
 
 ### M3 — Delete-But-Still-There
 
-Chưa thực hiện.
+Đoạn tài liệu thu hồi được ghi ở một file riêng sau khi nạp corpus v1. Chương trình thực hiện lần lượt xóa logic, expire các snapshot cũ và dọn file không còn được tham chiếu, đồng thời ghi nhận trạng thái ngay sau từng bước.
+
+| Giai đoạn | Đọc qua bảng hiện tại | Đọc snapshot trước xóa qua catalog | File thu hồi |
+|---|---|---|---|
+| Sau xóa logic | Không còn đoạn thu hồi | Vẫn đọc được | Còn trên đĩa |
+| Sau expire | Không còn đoạn thu hồi | Không đọc được | Vẫn còn trên đĩa |
+| Sau cleanup | Không còn đoạn thu hồi | Không đọc được | Đã bị xóa |
+
+Kết quả cho thấy xóa logic làm thay đổi dữ liệu nhìn thấy, expire loại snapshot khỏi metadata hiện hành, còn cleanup mới xóa file vật lý. Hai test M3 đạt. Kiểm tra bổ sung xác nhận chỉ file thu hồi bị dọn và 8 đoạn tài liệu gốc vẫn giữ nguyên.
 
 ### M4 — Hash-Keyed Incremental Re-Embed
 
@@ -74,6 +82,7 @@ Chưa thực hiện.
 |---|---|
 | M1 | [Hai test đạt](../../lab/results/pytest-m1-review.txt), [kết quả quan sát](../../lab/results/m1-proof.txt), [run manifest](../../lab/results/run_manifest.json) |
 | M2 | [Ba test M1–M2 đạt](../../lab/results/pytest-m1-m2.txt), [kết quả đọc và ghi](../../lab/results/m2-observations.json) |
+| M3 | [Hai test đạt](../../lab/results/pytest-m3.txt), [ba giai đoạn xóa](../../lab/results/m3-observations.json) |
 | Tính toàn vẹn | [Kiểm tra FROZEN](../../lab/results/frozen-m1.txt), [kiểm tra biên và FROZEN](../../lab/results/pytest-edge.txt) |
 | Tài liệu | [Kiểm tra nội dung](../../lab/results/pytest-content.txt) và [lệnh tái lập, các lượt chạy ban đầu](../../lab/results/README.md) |
 | Rà soát M2 | [FROZEN](../../lab/results/frozen-m2.txt), [kiểm tra biên và tài liệu](../../lab/results/pytest-m2-support.txt), [smoke](../../lab/results/smoke-m2.txt) |
@@ -84,20 +93,22 @@ Run manifest được lưu trước khi cập nhật bảng để ghi nhận d�
 
 Ở M2, bảng được mở lại qua catalog trước khi ghi để lấy metadata hiện hành. Reader theo đường dẫn vẫn gắn với file metadata đã mở; sau khi catalog tạo phiên bản mới, reader cũ tiếp tục đọc phiên bản trước đó. Hành vi này được quan sát trên filesystem cục bộ của lab.
 
+Đoạn thu hồi ở M3 được ghi riêng để có thể theo dõi và xóa file đó mà vẫn giữ file chứa dữ liệu còn sử dụng. Các trạng thái được ghi nhận trước khi chạy bước bảo trì tiếp theo để phân biệt tác dụng của từng thao tác.
+
 ## 5. Khó khăn và cách xử lý
 
 Điểm cần chú ý là snapshot ID dùng để xác định phiên bản dữ liệu cần đọc. Bài làm lấy ID do engine trả về, lưu vào manifest rồi dùng ID đọc từ file để truy vấn. Sau khi đọc lịch sử, snapshot hiện tại được đối chiếu với snapshot v2 để kiểm tra bảng vẫn giữ phiên bản mới. Kết quả test ở bản khung và sau triển khai được lưu riêng để theo dõi thay đổi.
 
 ## 6. Tự đánh giá và sử dụng AI
 
-M1 và M2 đã hoàn thành ba TODO, đạt cả ba test tương ứng và đáp ứng các yêu cầu của hai phần qua kết quả ở mục 3. M3–M5 và stretch chưa thực hiện.
+M1–M3 đã hoàn thành các TODO và đạt các test tương ứng, với kết quả được trình bày ở mục 3. M4–M5 và stretch chưa thực hiện.
 
-Tôi sử dụng Codex (OpenAI) hỗ trợ tìm hiểu snapshot, catalog và run manifest; trao đổi, hoàn thiện cách xử lý M1–M2 và rà soát code. Nội dung trao đổi tập trung vào cách ghim phiên bản dữ liệu, phân biệt time travel với rollback và vai trò của catalog khi ghi dữ liệu. Công cụ cũng hỗ trợ phân tích kết quả kiểm tra và góp ý cách trình bày báo cáo.
+Tôi sử dụng Codex (OpenAI) hỗ trợ tìm hiểu snapshot, catalog và run manifest; trao đổi, hoàn thiện cách xử lý M1–M3 và rà soát code. Nội dung trao đổi tập trung vào cách ghim phiên bản dữ liệu, vai trò của catalog và sự khác nhau giữa xóa logic, expire, cleanup. Công cụ cũng hỗ trợ phân tích kết quả kiểm tra và góp ý cách trình bày báo cáo.
 
 Việc kiểm chứng gồm chạy chương trình và autograder, mở lại bảng qua catalog, đối chiếu nội dung và hash với dữ liệu nguồn, kiểm tra snapshot sau time travel và sau khi ghi thêm dữ liệu. Thao tác ghi trực tiếp cũng được thử để xác nhận bị chặn. Các file khóa được kiểm tra bằng FROZEN; log và manifest được giữ nguyên từ kết quả chạy thực tế.
 
 ## 7. Tài liệu tham khảo
 
-- [Hướng dẫn thực hành](../../docs/student_guide.md) và [bài tập](../../docs/exercises.md): luồng M1–M2 và hợp đồng đầu ra.
+- [Hướng dẫn thực hành](../../docs/student_guide.md) và [bài tập](../../docs/exercises.md): trình tự thực hiện và hợp đồng đầu ra.
 - [Checkpoint](../../docs/CHECKPOINTS.md), [rubric](../../docs/RUBRIC.md), [quy định](../../docs/RULES.md) và [cách nộp](../../docs/SUBMISSION.md): tiêu chí hoàn thành và bằng chứng.
 - [Phạm vi mô phỏng](../../docs/references/README.md), [engine được cấp](../../lab/src/lakehouse_engine.py) và [code bài làm](../../lab/src/template.py): cơ sở giải thích hành vi đọc snapshot.

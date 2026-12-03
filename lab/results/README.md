@@ -29,7 +29,11 @@ Mốc triển khai M1: [f072ef1 — Complete M1 time travel proof and report](ht
 
 Lượt quan sát mở lại bảng sau khi chạy M2, xác nhận 8 dòng gốc được giữ nguyên và chỉ có một chunk bổ sung. Lần ghi bị chặn không thêm dòng X hoặc thay đổi catalog. Reader giữ đường dẫn metadata cũ vẫn đọc 8 dòng sau khi catalog cập nhật. [Audit bổ sung](m2-audit.json) kiểm tra cả thư mục mặc định và bộ dữ liệu ba dòng; [log audit](m2-audit.txt) được giữ riêng.
 
-M3–M5 và stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5 và cập nhật `pytest-edge.txt`; nếu làm S1, thêm `pytest-stretch.txt` theo hướng dẫn nộp bài.
+## Kết quả M3
+
+[Hai test M3 đạt](pytest-m3.txt). [Quan sát ba giai đoạn](m3-observations.json) ghi nhận: sau logical delete, latest có 8 dòng, snapshot trước xóa có 9 dòng và file thu hồi còn; sau expire, snapshot cũ không đọc qua catalog nhưng file còn; sau cleanup, file bị xóa. Kiểm tra thêm xác nhận 8 dòng gốc được giữ nguyên.
+
+M4–M5 và stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5 và cập nhật `pytest-edge.txt`; nếu làm S1, thêm `pytest-stretch.txt` theo hướng dẫn nộp bài.
 
 ## Môi trường và lệnh kiểm tra
 

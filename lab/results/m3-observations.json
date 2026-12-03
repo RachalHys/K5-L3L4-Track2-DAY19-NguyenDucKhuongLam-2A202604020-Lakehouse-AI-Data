@@ -1,0 +1,32 @@
+{
+  "result": {
+    "present_in_latest": false,
+    "present_in_prior_snapshot": true,
+    "physical_file_exists_after_delete": true,
+    "prior_snapshot_readable_after_expire": false,
+    "physical_file_exists_after_expire_before_orphan": true,
+    "physical_file_exists_after_orphan_cleanup": false,
+    "removed_orphan_files": [
+      "data/part-fdcf88a1f6.jsonl"
+    ]
+  },
+  "phases": [
+    {
+      "stage": "after_logical_delete",
+      "latest_count": 8,
+      "historical_count": 9,
+      "recall_file_exists": true
+    },
+    {
+      "stage": "after_expire",
+      "prior_snapshot_readable_via_catalog": false,
+      "recall_file_exists": true
+    },
+    {
+      "stage": "after_cleanup",
+      "recall_file_exists": false,
+      "remaining_rows": 8
+    }
+  ],
+  "original_rows_preserved": true
+}
