@@ -37,7 +37,13 @@ Lượt quan sát mở lại bảng sau khi chạy M2, xác nhận 8 dòng gốc
 
 [Hai test M4 đạt](pytest-m4.txt). [Quan sát re-embed](m4-observations.json) ghi nhận số lần gọi 8, 2, 8 và tổng 18 dòng vector, gồm 10 dòng 64d và 8 dòng 128d. Hai đoạn đổi nội dung được đối chiếu với corpus. Kiểm tra thêm về chạy lặp, đổi model, nội dung trùng, chiều dài/chuẩn vector và bảo toàn đầu vào đều đạt.
 
-M5 và stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5 và cập nhật `pytest-edge.txt`; nếu làm S1, thêm `pytest-stretch.txt` theo hướng dẫn nộp bài.
+## Kết quả M5
+
+[Test M5 đạt](pytest-m5.txt). [Quan sát pruning](m5-observations.json) xác nhận 4 file theo 4 bưu cục, mỗi file 2 dòng. Lọc HN-CG/HN chỉ đọc 1 file, bỏ qua 3 file và trả đúng hai chunk COD. Kiểm tra các bưu cục khác khớp lọc toàn bộ dữ liệu; không lọc trả 8 dòng và bộ lọc không khớp trả rỗng.
+
+[Lượt kiểm tra chung sau M5](pytest-core-milestones.txt) đạt đủ 8 test core, trước khi triển khai stretch.
+
+Stretch chưa thực hiện. Khi hoàn thiện toàn bài, cần lưu `pytest-core.txt` cho M1–M5, cập nhật `pytest-edge.txt` và thêm `pytest-stretch.txt` nếu làm S1.
 
 ## Môi trường và lệnh kiểm tra
 

@@ -1,0 +1,36 @@
+{
+  "result": {
+    "total_files": 4,
+    "files_scanned": 1,
+    "files_pruned": 3,
+    "matched_chunk_ids": [
+      "CHUNK-COD-01A",
+      "CHUNK-COD-01B"
+    ]
+  },
+  "all_depot_filters_match_full_scan": [
+    {
+      "depot": "DN-HC",
+      "files_scanned": 1,
+      "files_pruned": 3
+    },
+    {
+      "depot": "HN-CG",
+      "files_scanned": 1,
+      "files_pruned": 3
+    },
+    {
+      "depot": "HN-DD",
+      "files_scanned": 1,
+      "files_pruned": 3
+    },
+    {
+      "depot": "SG-Q1",
+      "files_scanned": 1,
+      "files_pruned": 3
+    }
+  ],
+  "unfiltered_count": 8,
+  "unknown_filter_count": 0,
+  "one_file_per_depot": true
+}

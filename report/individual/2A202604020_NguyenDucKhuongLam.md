@@ -14,9 +14,9 @@
 
 ## 2. Tóm tắt cách làm
 
-Bài lab sử dụng dữ liệu chính sách LogiX-VN để tìm hiểu cách quản lý và truy lại dữ liệu đã dùng cho một lượt chạy AI. M1 lưu run manifest, cập nhật chính sách từ v1 sang v2 rồi đọc lại bản cũ. M2 so sánh đọc trực tiếp theo đường dẫn với đọc và ghi qua catalog.
+Bài lab sử dụng dữ liệu chính sách LogiX-VN để thực hành quản lý dữ liệu có phiên bản. Các phần lần lượt kiểm tra time travel bằng run manifest, đọc/ghi qua catalog, xóa dữ liệu qua các bước bảo trì, cập nhật vector theo hash và partition pruning.
 
-M3 quan sát dữ liệu thu hồi qua ba bước: xóa logic, expire snapshot và dọn file không còn được tham chiếu. M4 cập nhật vector theo nội dung thay đổi và giữ các cấu hình vector cùng tồn tại. Môi trường Python được tách riêng bằng uv và cài đúng các gói của đề. Bài thực hành chạy cục bộ trên engine JSON/JSONL mô phỏng lakehouse.
+Môi trường được tạo bằng uv với đúng các gói của đề. Engine lưu dữ liệu bằng JSON/JSONL để mô phỏng lakehouse; embedder tạo vector bằng hash và không tải model Qwen.
 
 ## 3. Kết quả và bằng chứng
 
@@ -50,7 +50,7 @@ Bảng được nạp 8 đoạn tài liệu của corpus v1. Reader mở trực 
 | Đọc qua catalog sau khi bổ sung dữ liệu | 9 dòng |
 | Snapshot sau khi ghi qua catalog | Tiến sang snapshot mới |
 
-Kết quả cho thấy trong engine của lab, đường dẫn metadata cho phép đọc một phiên bản đã xác định, còn thao tác ghi được thực hiện qua catalog để cập nhật thông tin bảng. Test M2 đạt; kiểm tra bổ sung xác nhận 8 dòng gốc vẫn giữ nguyên, dòng ghi thử bị chặn không xuất hiện và catalog đọc được dòng bổ sung.
+Kết quả cho thấy trong engine của lab, đường dẫn metadata cho phép đọc một phiên bản đã xác định, còn thao tác ghi được thực hiện qua catalog để cập nhật thông tin bảng. Reader giữ đường dẫn metadata cũ tiếp tục đọc phiên bản trước sau khi catalog tiến lên. Test M2 đạt; kiểm tra bổ sung xác nhận các dòng gốc vẫn giữ nguyên và dòng ghi thử bị chặn không xuất hiện.
 
 ### M3 — Delete-But-Still-There
 
@@ -78,7 +78,13 @@ Hai lần gọi ở lượt cập nhật tương ứng đúng hai đoạn COD th
 
 ### M5 — Partition Pruning
 
-Chưa thực hiện.
+Dữ liệu được nhóm thành 4 file theo bưu cục, mỗi file có 2 đoạn tài liệu. Bảng dùng phân vùng bucket cho bưu cục và lấy tiền tố 2 ký tự của vùng. Khi lọc bưu cục HN-CG và vùng HN, plan cho kết quả:
+
+| Tổng file | File được đọc | File được bỏ qua |
+|---:|---:|---:|
+| 4 | 1 | 3 |
+
+Truy vấn trả đúng hai đoạn chính sách COD: CHUNK-COD-01A và CHUNK-COD-01B. Test M5 đạt; kiểm tra bổ sung cho các bưu cục khác đều khớp với lọc toàn bộ corpus. Khi không lọc, hệ thống đọc đủ 8 dòng; bộ lọc không có dữ liệu trả về rỗng.
 
 ### Stretch S1: v2→v3 (tùy chọn, +5)
 
@@ -92,19 +98,16 @@ Chưa thực hiện.
 | M2 | [Ba test M1–M2 đạt](../../lab/results/pytest-m1-m2.txt), [kết quả đọc và ghi](../../lab/results/m2-observations.json) |
 | M3 | [Hai test đạt](../../lab/results/pytest-m3.txt), [ba giai đoạn xóa](../../lab/results/m3-observations.json) |
 | M4 | [Hai test đạt](../../lab/results/pytest-m4.txt), [các lượt nhúng và kiểm tra bổ sung](../../lab/results/m4-observations.json) |
+| M5 | [Test đạt](../../lab/results/pytest-m5.txt), [plan và đối chiếu với lọc toàn bộ dữ liệu](../../lab/results/m5-observations.json) |
 | Tính toàn vẹn | [Kiểm tra FROZEN](../../lab/results/frozen-m1.txt), [kiểm tra biên và FROZEN](../../lab/results/pytest-edge.txt) |
 | Tài liệu | [Kiểm tra nội dung](../../lab/results/pytest-content.txt) và [lệnh tái lập, các lượt chạy ban đầu](../../lab/results/README.md) |
 | Rà soát M2 | [FROZEN](../../lab/results/frozen-m2.txt), [kiểm tra biên và tài liệu](../../lab/results/pytest-m2-support.txt), [smoke](../../lab/results/smoke-m2.txt) |
 
 ## 4. Quyết định kỹ thuật
 
-Run manifest được lưu trước khi cập nhật bảng để ghi nhận dữ liệu và cấu hình tại thời điểm chạy. Khi truy lại, chương trình lấy snapshot từ file đã lưu thay vì dựa vào phiên bản hiện tại. Cách này giúp giữ được bối cảnh của lượt chạy, đồng thời cần giữ snapshot cũ trong kho để có thể đọc lại.
-
-Ở M2, bảng được mở lại qua catalog trước khi ghi để lấy metadata hiện hành. Reader theo đường dẫn vẫn gắn với file metadata đã mở; sau khi catalog tạo phiên bản mới, reader cũ tiếp tục đọc phiên bản trước đó. Hành vi này được quan sát trên filesystem cục bộ của lab.
-
 Đoạn thu hồi ở M3 được ghi riêng để có thể theo dõi và xóa file đó mà vẫn giữ file chứa dữ liệu còn sử dụng. Các trạng thái được ghi nhận trước khi chạy bước bảo trì tiếp theo để phân biệt tác dụng của từng thao tác.
 
-Khóa vector có cả model và số chiều để tránh dùng lại vector của cấu hình khác. Việc giữ dòng cũ giúp chuyển cấu hình mà vẫn còn dữ liệu của phiên bản trước, đổi lại cần lưu nhiều dòng hơn. Embedder trong lab tạo vector bằng hash, chưa đánh giá chất lượng tìm kiếm ngữ nghĩa.
+Khóa vector có cả model và số chiều để tránh dùng lại vector của cấu hình khác. Việc giữ dòng cũ giúp chuyển cấu hình mà vẫn còn dữ liệu của phiên bản trước, đổi lại cần lưu nhiều dòng hơn. Các quyết định này được kiểm chứng trong engine mô phỏng; chưa đánh giá một hệ thống Iceberg phân tán hoặc chất lượng tìm kiếm ngữ nghĩa.
 
 ## 5. Khó khăn và cách xử lý
 
@@ -112,9 +115,9 @@ Khóa vector có cả model và số chiều để tránh dùng lại vector c�
 
 ## 6. Tự đánh giá và sử dụng AI
 
-M1–M4 đã hoàn thành các TODO và đạt các test tương ứng, với kết quả được trình bày ở mục 3. M5 và stretch chưa thực hiện.
+Cả năm milestone core đã hoàn thành các TODO và đạt các test tương ứng, với kết quả được trình bày ở mục 3. Stretch chưa thực hiện.
 
-Tôi sử dụng Codex (OpenAI) hỗ trợ tìm hiểu các khái niệm lakehouse; trao đổi, hoàn thiện cách xử lý M1–M4 và rà soát code. Nội dung trao đổi tập trung vào cách ghim phiên bản dữ liệu, phân biệt các giai đoạn xóa và chọn khóa để cập nhật vector. Công cụ cũng hỗ trợ phân tích kết quả kiểm tra và góp ý cách trình bày báo cáo.
+Tôi sử dụng Codex (OpenAI) hỗ trợ tìm hiểu các khái niệm lakehouse; trao đổi, hoàn thiện cách xử lý các milestone core và rà soát code. Nội dung trao đổi tập trung vào cách ghim phiên bản dữ liệu, phân biệt các giai đoạn xóa, chọn khóa vector và giải thích partition pruning. Công cụ cũng hỗ trợ phân tích kết quả kiểm tra và góp ý cách trình bày báo cáo.
 
 Việc kiểm chứng gồm chạy chương trình và autograder, mở lại bảng qua catalog, đối chiếu nội dung và hash với dữ liệu nguồn, kiểm tra snapshot sau time travel và sau khi ghi thêm dữ liệu. Thao tác ghi trực tiếp cũng được thử để xác nhận bị chặn. Các file khóa được kiểm tra bằng FROZEN; log và manifest được giữ nguyên từ kết quả chạy thực tế.
 
